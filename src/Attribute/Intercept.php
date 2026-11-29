@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Componenta\Interceptor\Attribute;
 
 use Attribute;
-use Componenta\Interceptor\Internal\ArraySlots;
+use Componenta\Reflection\CallableInspector;
 use InvalidArgumentException;
 
 /**
@@ -33,6 +33,6 @@ class Intercept
         }
 
         $this->interceptor = $interceptor;
-        $this->params = ArraySlots::snapshot($params);
+        $this->params = CallableInspector::snapshot($params);
     }
 }

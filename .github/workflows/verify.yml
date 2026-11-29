@@ -35,7 +35,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: componenta/di
-          ref: c7366f9515551308dd16f29fe33ab3f824bdd719
+          ref: d0539da96723a8875b521d24a06676dba48e9639
           path: .dependencies/di
       - uses: actions/checkout@v7
         with:
