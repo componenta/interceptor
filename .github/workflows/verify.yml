@@ -27,6 +27,12 @@ jobs:
           ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
           path: .reflection-candidate
           persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: componenta/di
+          ref: c7366f9515551308dd16f29fe33ab3f824bdd719
+          path: .di-candidate
+          persist-credentials: false
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -35,6 +41,8 @@ jobs:
       - run: composer validate --strict
       - name: Use pinned unreleased Reflection 3.1 candidate
         run: composer config repositories.reflection-candidate '{"type":"path","url":".reflection-candidate","options":{"symlink":false,"versions":{"componenta/reflection":"3.1.0"}}}'
+      - name: Use pinned unreleased DI 6 candidate
+        run: composer config repositories.di-candidate '{"type":"path","url":".di-candidate","options":{"symlink":false,"versions":{"componenta/di":"6.0.0"}}}'
       - run: composer update --no-interaction --prefer-dist
         id: install
       - run: composer test
