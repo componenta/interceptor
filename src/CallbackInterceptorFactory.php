@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Interceptor;
 
-use Componenta\Interceptor\Internal\ArraySlots;
+use Componenta\Reflection\CallableInspector;
 use Componenta\Interceptor\Internal\CallbackInterceptor;
 use Componenta\Interceptor\Internal\NativeCallable;
 
@@ -138,7 +138,7 @@ final class CallbackInterceptorFactory
         // Capture both callback specifications before validating either one.
         // Validating the first may execute an application autoloader.
         if (is_array($after)) {
-            $after = ArraySlots::snapshot($after);
+            $after = CallableInspector::snapshot($after);
         }
         $before = NativeCallable::capture($before);
         $after = NativeCallable::capture($after);

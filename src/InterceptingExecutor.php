@@ -7,7 +7,7 @@ namespace Componenta\Interceptor;
 use Componenta\DI\CallableExecutorInterface;
 use Componenta\DI\Exception\ExceptionInterface;
 use Componenta\DI\Exception\InvalidCallableException;
-use Componenta\Interceptor\Internal\ArraySlots;
+use Componenta\Reflection\CallableInspector;
 use Componenta\Interceptor\Internal\InterceptorHandler;
 use Componenta\Interceptor\Internal\NativeCallable;
 use Throwable;
@@ -70,7 +70,7 @@ final class InterceptingExecutor implements PipelineInterface
     public function resolve(mixed $callable): callable
     {
         if (is_array($callable)) {
-            $callable = ArraySlots::snapshot($callable);
+            $callable = CallableInspector::snapshot($callable);
         }
         try {
             return NativeCallable::capture($this->executor->resolve($callable));

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Interceptor\Internal;
 
-use Closure;
+use Componenta\Reflection\CallableInspector;
 use Componenta\Interceptor\Attribute\Intercept;
 use Componenta\Interceptor\InterceptorInterface;
 use ReflectionAttribute;
@@ -17,15 +17,13 @@ final class AttributeMetadata
 {
     public static function signature(ReflectionFunctionAbstract $reflector): ?string
     {
-        if ($reflector->isClosure()
-            || ($reflector instanceof ReflectionMethod && $reflector->class === Closure::class && $reflector->name === '__invoke')
-        ) {
+        if (CallableInspector::isClosureDeclaration($reflector)) {
             return null;
         }
 
         return match (true) {
-            $reflector instanceof ReflectionMethod => $reflector->class . '::' . $reflector->name,
-            $reflector instanceof ReflectionFunction => $reflector->name,
+            $reflector instanceof ReflectionMethod => $reflector->getDeclaringClass()->getName() . '::' . $reflector->getName(),
+            $reflector instanceof ReflectionFunction => $reflector->getName(),
             default => null,
         };
     }

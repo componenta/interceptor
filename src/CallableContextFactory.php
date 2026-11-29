@@ -7,7 +7,7 @@ namespace Componenta\Interceptor;
 use Componenta\DI\CallableResolverInterface;
 use Componenta\DI\Exception\ExceptionInterface;
 use Componenta\DI\Exception\InvalidCallableException;
-use Componenta\Interceptor\Internal\ArraySlots;
+use Componenta\Reflection\CallableInspector;
 use Throwable;
 
 /**
@@ -42,10 +42,10 @@ final readonly class CallableContextFactory implements CallableContextFactoryInt
     public function createContext(mixed $callable, array $params = [], array $attributes = []): CallableContextInterface
     {
         if (is_array($callable)) {
-            $callable = ArraySlots::snapshot($callable);
+            $callable = CallableInspector::snapshot($callable);
         }
-        $params = ArraySlots::snapshot($params);
-        $attributes = ArraySlots::snapshot($attributes);
+        $params = CallableInspector::snapshot($params);
+        $attributes = CallableInspector::snapshot($attributes);
         try {
             return new CallableContext(
                 $this->resolver->resolve($callable),

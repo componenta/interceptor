@@ -7,7 +7,7 @@
         "php": "^8.5.13",
         "componenta/config": "^4.0",
         "componenta/di": "^6.0",
-        "componenta/reflection": "^3.0",
+        "componenta/reflection": "^3.1",
         "componenta/scope": "^1.0"
     },
     "require-dev": {

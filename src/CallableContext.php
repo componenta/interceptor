@@ -7,11 +7,10 @@ namespace Componenta\Interceptor;
 use Componenta\DI\PreparedCallable;
 use Componenta\Interceptor\Internal\ArgumentBinding;
 use Componenta\Interceptor\Internal\ArgumentMode;
-use Componenta\Interceptor\Internal\ArraySlots;
+use Componenta\Reflection\CallableInspector;
 use Componenta\Interceptor\Internal\NativeCallable;
 use Componenta\Reflection\Reflection;
 use Componenta\Scope\ScopeInterface;
-use InvalidArgumentException;
 use ReflectionFunctionAbstract;
 
 /** Immutable invocation context with value-owned top-level argument and attribute slots. */
@@ -53,8 +52,8 @@ final class CallableContext implements CallableContextInterface
         array $parameters = [],
         array $attributes = [],
     ) {
-        $parameters = ArraySlots::snapshot($parameters);
-        $attributes = ArraySlots::snapshot($attributes);
+        $parameters = CallableInspector::snapshot($parameters);
+        $attributes = CallableInspector::snapshot($attributes);
         $mode = ArgumentMode::Supplied;
 
         while ($callable instanceof PreparedCallable) {
@@ -72,12 +71,9 @@ final class CallableContext implements CallableContextInterface
     private function resolveReflection(): ?ReflectionFunctionAbstract
     {
         if (!$this->reflectionResolved) {
-            try {
-                $this->reflection = Reflection::callable($this->callable);
-            } catch (InvalidArgumentException) {
-                // Reflection's public contract excludes native magic dispatch.
-                $this->reflection = null;
-            }
+            // Nullable lookup rejects magic dispatch without masking
+            // exceptions raised by application code.
+            $this->reflection = Reflection::tryCallable($this->callable);
             $this->reflectionResolved = true;
         }
 
@@ -111,7 +107,7 @@ final class CallableContext implements CallableContextInterface
     public function withAttributes(array $attributes): self
     {
         $copy = clone $this;
-        $copy->attributeSlots = ArraySlots::snapshot($attributes);
+        $copy->attributeSlots = CallableInspector::snapshot($attributes);
         return $copy;
     }
 
@@ -132,7 +128,7 @@ final class CallableContext implements CallableContextInterface
     public function withPreparedParameters(array $parameters): self
     {
         $copy = clone $this;
-        $copy->argumentSlots = [...ArraySlots::snapshot($parameters)];
+        $copy->argumentSlots = [...CallableInspector::snapshot($parameters)];
         $copy->mode = ArgumentMode::Native;
         return $copy;
     }
@@ -147,7 +143,7 @@ final class CallableContext implements CallableContextInterface
     public function withParameters(array $parameters): self
     {
         $copy = clone $this;
-        $copy->argumentSlots = ArraySlots::snapshot($parameters);
+        $copy->argumentSlots = CallableInspector::snapshot($parameters);
         if ($copy->prepared) {
             $copy->argumentSlots = ArgumentBinding::logical($this->reflector, $copy->argumentSlots);
             $copy->mode = ArgumentMode::Logical;
