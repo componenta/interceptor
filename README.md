@@ -17,7 +17,7 @@ composer require componenta/interceptor
 
 - PHP 8.5.13+
 - `componenta/di` 6 (`CallableExecutorInterface`, `CallableInvokerInterface`, `FactoryInterface`, `ParametersResolverInterface`)
-- `componenta/reflection` 3 (lazy reflector resolution)
+- `componenta/reflection` 3.1+ (shared callable inspection, slot snapshots and lazy reflector resolution)
 - `componenta/config` 4 (container configuration and service wiring)
 - `componenta/scope` 1 (interceptor scope matching)
 

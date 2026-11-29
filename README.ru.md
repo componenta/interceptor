@@ -17,7 +17,7 @@ composer require componenta/interceptor
 
 - PHP 8.5.13+
 - `componenta/di` 6 (`CallableExecutorInterface`, `CallableInvokerInterface`, `FactoryInterface`, `ParametersResolverInterface`)
-- `componenta/reflection` 3 (ленивое разрешение рефлектора)
+- `componenta/reflection` 3.1+ (ленивое разрешение рефлектора)
 - `componenta/config` 4 (конфигурация и регистрация сервисов контейнера)
 - `componenta/scope` 1 (сопоставление областей применения перехватчиков)
 

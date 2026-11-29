@@ -228,3 +228,30 @@ it('captures the returned callable route rather than exposing reference slots ow
     expect($resolved())->toBe('first')
         ->and($owner->run())->toBe('second');
 })->with(['resolve', 'factory']);
+
+
+it('keeps reversed callable keys and detaches reference slots in the unified context', function (): void {
+    $owner = new OwnershipFirstTarget();
+    $method = 'run';
+    $context = new CallableContext([1 => &$method, 0 => &$owner]);
+    $selected = $owner;
+    $owner = new OwnershipSecondTarget();
+    $method = 'missing';
+
+    expect($context->getCallable())->toBe([1 => 'run', 0 => $selected])
+        ->and(($context->getCallable())())->toBe('first')
+        ->and($context->reflector->getDeclaringClass()->getName())->toBe(OwnershipFirstTarget::class);
+});
+
+it('uses a non-exceptional nullable reflector lookup for captured magic calls', function (): void {
+    $target = new class {
+        public function __call(string $name, array $args): string
+        {
+            return $name;
+        }
+    };
+    $context = new CallableContext(\Closure::fromCallable([$target, 'missing']));
+    expect($context->reflector)->toBeNull()
+        ->and($context->reflector)->toBeNull()
+        ->and(($context->getCallable())())->toBe('missing');
+});
