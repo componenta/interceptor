@@ -33,7 +33,9 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "4.0.x-dev"
+            "dev-main": "4.0.x-dev",
+            "dev-refactor/unified-reflection": "4.0.x-dev",
+            "dev-spec/attribute-callbacks-2026-11-26": "4.0.x-dev"
         }
     },
     "config": {
@@ -61,7 +63,7 @@
             "Composer\\Config::disableProcessTimeout",
             "@php benchmarks/smoke.php"
         ],
-        "analyse": "@php vendor/bin/phpstan analyse src --level=max",
+        "analyse": "@php vendor/bin/phpstan analyse src tests/StaticAnalysis --level=max",
         "test:coverage": "@php vendor/bin/pest --coverage"
     },
     "prefer-stable": true
