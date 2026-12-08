@@ -23,7 +23,7 @@ final readonly class CallbackInterceptor implements InterceptorInterface
     private Closure $callback;
 
     /**
-     * @param callable(CallableContextInterface, ContextHandlerInterface): mixed $callback
+     * @param (callable(CallableContextInterface, ContextHandlerInterface): mixed)|string|array<array-key, mixed> $callback
      */
     public function __construct(callable|string|array $callback)
     {

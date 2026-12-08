@@ -43,7 +43,7 @@ final class CallableContext implements CallableContextInterface
     }
 
     /**
-     * @param callable $callable
+     * @param callable|string|array<array-key, mixed> $callable
      * @param array<string|int, mixed> $parameters
      * @param array<string|int, mixed> $attributes
      */
@@ -81,7 +81,7 @@ final class CallableContext implements CallableContextInterface
     }
 
     /**
-     * @param callable $callable
+     * @param callable|string|array<array-key, mixed> $callable
      * @param array<string|int, mixed> $parameters
      * @param array<string|int, mixed> $attributes
      */

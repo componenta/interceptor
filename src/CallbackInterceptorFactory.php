@@ -46,7 +46,7 @@ final class CallbackInterceptorFactory
     /**
      * Creates an interceptor from a full intercept callback.
      *
-     * @param callable(CallableContextInterface, ContextHandlerInterface): mixed $callback
+     * @param (callable(CallableContextInterface, ContextHandlerInterface): mixed)|string|array<array-key, mixed> $callback
      */
     public static function create(callable|string|array $callback): InterceptorInterface
     {
@@ -59,7 +59,7 @@ final class CallbackInterceptorFactory
      * The callback can modify the context by returning a new instance.
      * If null is returned, the original context is used.
      *
-     * @param callable(CallableContextInterface): ?CallableContextInterface $callback
+     * @param (callable(CallableContextInterface): ?CallableContextInterface)|string|array<array-key, mixed> $callback
      */
     public static function before(callable|string|array $callback): InterceptorInterface
     {
@@ -78,7 +78,7 @@ final class CallbackInterceptorFactory
      * Its return value replaces the result. The first parameter may declare
      * the target's result type, which PHP validates at invocation.
      *
-     * @param callable $callback
+     * @param callable|string|array<array-key, mixed> $callback
      */
     public static function after(callable|string|array $callback): InterceptorInterface
     {
@@ -94,7 +94,7 @@ final class CallbackInterceptorFactory
     /**
      * Creates an interceptor that wraps execution in a try-catch.
      *
-     * @param callable(\Throwable, CallableContextInterface): mixed $callback Exception handler.
+     * @param (callable(\Throwable, CallableContextInterface): mixed)|string|array<array-key, mixed> $callback Exception handler.
      */
     public static function catch(callable|string|array $callback): InterceptorInterface
     {
@@ -113,7 +113,7 @@ final class CallbackInterceptorFactory
     /**
      * Creates an interceptor that always executes a finally callback.
      *
-     * @param callable(CallableContextInterface): void $callback
+     * @param (callable(CallableContextInterface): void)|string|array<array-key, mixed> $callback
      */
     public static function finally(callable|string|array $callback): InterceptorInterface
     {
@@ -136,8 +136,8 @@ final class CallbackInterceptorFactory
      * Its first parameter may declare the target's result type; PHP validates
      * that type at invocation. Its return value replaces the result.
      *
-     * @param callable(CallableContextInterface): ?CallableContextInterface $before
-     * @param callable $after
+     * @param (callable(CallableContextInterface): ?CallableContextInterface)|string|array<array-key, mixed> $before
+     * @param callable|string|array<array-key, mixed> $after
      */
     public static function around(callable|string|array $before, callable|string|array $after): InterceptorInterface
     {

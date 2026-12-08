@@ -171,7 +171,7 @@ interface CallableContextInterface
      *          incompatible with the new callable's signature. Pass an explicit empty
      *          array to reset parameters when the signatures are not guaranteed to match.
      *
-     * @param callable $callable The new callable.
+     * @param callable|string|array<array-key, mixed> $callable The new callable.
      * @param array<string|int, mixed>|null $parameters New parameters, or null to keep current.
      * @param array<string|int, mixed>|null $attributes New attributes, or null to keep current.
      */
