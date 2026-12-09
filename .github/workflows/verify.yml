@@ -32,19 +32,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - run: composer validate --strict
-      - uses: actions/checkout@v7
-        with:
-          repository: componenta/di
-          ref: 82b2c0b7eabc8341eebd0711ca0b469fb73e064d
-          path: .dependencies/di
-      - uses: actions/checkout@v7
-        with:
-          repository: componenta/reflection
-          ref: 6e3cae03ccba2548b648e0d679ce83585a6eb177
-          path: .dependencies/reflection
-      - name: Select exact DI and Reflection integration candidates
-        run: php tools/development-composer.php
-      - run: COMPOSER=.composer-development.json composer update --no-interaction --prefer-dist
+      - run: composer update --no-interaction --prefer-dist
         id: install
       - run: composer test
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
