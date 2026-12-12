@@ -33,7 +33,7 @@ it('keeps logical positional edits before named values on native magic dispatch'
         new ConfigProvider(),
     );
     $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = $container->service(PipelineInterface::class);
     $target = [new MagicInterceptionTarget(), 'missing'];
     $context = new \Componenta\Interceptor\CallableContext(
         $prepared ? new \Componenta\DI\PreparedCallable($target) : $target,
@@ -53,7 +53,7 @@ it('keeps logical positional edits before named values on native magic dispatch'
 it('does not silently repair an untouched invalid native magic argument vector', function (): void {
     $composition = (new ConfigFactory())->create(new Environment([]), new ConfigProvider());
     $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = $container->service(PipelineInterface::class);
     $context = new \Componenta\Interceptor\CallableContext(
         new \Componenta\DI\PreparedCallable([new MagicInterceptionTarget(), 'missing']),
         ['named' => 'last', 0 => 'first'],
@@ -66,7 +66,7 @@ it('does not silently repair an untouched invalid native magic argument vector',
 it('preserves logical magic arguments when replacing the target with an ordinary magic callable', function (): void {
     $composition = (new ConfigFactory())->create(new Environment([]), new ConfigProvider());
     $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = $container->service(PipelineInterface::class);
     $target = new MagicInterceptionTarget();
     $context = new \Componenta\Interceptor\CallableContext(
         new \Componenta\DI\PreparedCallable([$target, 'original']),
@@ -83,7 +83,7 @@ it('preserves logical magic arguments when replacing the target with an ordinary
 it('retains the native binding behavior of an untouched magic vector after target replacement', function (array $arguments, ?array $expected): void {
     $composition = (new ConfigFactory())->create(new Environment([]), new ConfigProvider());
     $container = (new ContainerFactory())->create($composition->config, $composition->dependencies);
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = $container->service(PipelineInterface::class);
     $target = new MagicInterceptionTarget();
     $context = new \Componenta\Interceptor\CallableContext(
         new \Componenta\DI\PreparedCallable([$target, 'original']),

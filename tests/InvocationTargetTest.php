@@ -42,7 +42,7 @@ it('invokes the selected native callable instead of reinterpreting it as a servi
 
     $seen = [];
     $pipeline = new InterceptingExecutor(
-        $container->get(CallableExecutorInterface::class, CallableExecutorInterface::class),
+        $container->service(CallableExecutorInterface::class),
         CallbackInterceptorFactory::before(
             static function (CallableContextInterface $context) use (&$seen): void {
                 $seen[] = $context->getCallable();
@@ -60,7 +60,7 @@ it('invokes the selected native callable instead of reinterpreting it as a servi
 
 it('preserves named arguments and the called class in native magic static dispatch', function (): void {
     $container = (new ContainerFactory())->create(new Config([], new Environment([])), new DependencyDefinitions([]));
-    $pipeline = new InterceptingExecutor($container->get(CallableExecutorInterface::class, CallableExecutorInterface::class));
+    $pipeline = new InterceptingExecutor($container->service(CallableExecutorInterface::class));
 
     expect($pipeline->handle(new CallableContext(InterceptorStaticChild::class . '::virtual', ['named' => 'value'])))
         ->toBe([InterceptorStaticChild::class, 'virtual', ['named' => 'value']]);
@@ -71,7 +71,7 @@ it('preserves a valid static callable whose class alias contains a double colon'
     class_alias(InterceptorStaticChild::class, $alias);
 
     $container = (new ContainerFactory())->create(new Config([], new Environment([])), new DependencyDefinitions([]));
-    $pipeline = new InterceptingExecutor($container->get(CallableExecutorInterface::class, CallableExecutorInterface::class));
+    $pipeline = new InterceptingExecutor($container->service(CallableExecutorInterface::class));
 
     expect($pipeline->handle(new CallableContext($alias . '::run', ['value' => 'chosen'])))
         ->toBe(InterceptorStaticChild::class . ':chosen');

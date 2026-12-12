@@ -34,8 +34,8 @@ function httpFactoryContainer(mixed $interceptors): \Componenta\Config\Container
 }
 it('resolves the current dependency before configured HTTP interceptors on cold and warm calls', function (): void {
     $container = httpFactoryContainer([HttpFactoryInterceptor::class]);
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class);
-    $root = $container->get(Container::class, Container::class);
+    $pipeline = $container->service(PipelineInterface::class);
+    $root = $container->service(Container::class);
     $target = new class {
         public function handle(HttpFactoryDependency $dependency): string
         {
@@ -53,7 +53,7 @@ it('resolves the current dependency before configured HTTP interceptors on cold 
     expect($pipeline->call([$target, 'handle']))->toBe('rebound:rebound');
 
     $other = httpFactoryContainer([HttpFactoryInterceptor::class])
-        ->get(PipelineInterface::class, PipelineInterface::class);
+        ->service(PipelineInterface::class);
     expect($other->call([$target, 'handle']))->toBe('resolved:resolved');
 });
 it('reports malformed interceptor configuration before executing a callable', function (): void {
@@ -64,8 +64,8 @@ it('builds configured interceptors once in list order and exposes the callable c
     $outer = \Componenta\Interceptor\CallbackInterceptorFactory::after(static fn (string $value): string => 'outer:' . $value);
     $inner = \Componenta\Interceptor\CallbackInterceptorFactory::after(static fn (string $value): string => 'inner:' . $value);
     $container = httpFactoryContainer([$outer, $inner]);
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class);
-    $factory = $container->get(\Componenta\Interceptor\CallableContextFactoryInterface::class, \Componenta\Interceptor\CallableContextFactoryInterface::class);
+    $pipeline = $container->service(PipelineInterface::class);
+    $factory = $container->service(\Componenta\Interceptor\CallableContextFactoryInterface::class);
 
     expect($pipeline)->toBeInstanceOf(\Componenta\DI\CallableExecutorInterface::class)
         ->and($pipeline->call(static fn (): string => 'value'))->toBe('outer:inner:value')

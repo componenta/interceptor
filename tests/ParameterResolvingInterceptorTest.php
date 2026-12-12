@@ -19,7 +19,7 @@ function parameterResolutionPipeline(): InterceptingExecutor
     $container = (new ContainerFactory())->create(new Config([], new Environment([])), new DependencyDefinitions([]));
     return new InterceptingExecutor(
         $container->get(CallableExecutorInterface::class),
-        new ParameterResolvingInterceptor($container->get(ParametersResolverInterface::class, ParametersResolverInterface::class))
+        new ParameterResolvingInterceptor($container->service(ParametersResolverInterface::class))
     );
 }
 it('preserves calls without parameters', function (): void {

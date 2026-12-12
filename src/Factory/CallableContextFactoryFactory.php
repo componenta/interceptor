@@ -13,6 +13,6 @@ final readonly class CallableContextFactoryFactory
 {
     public function __invoke(ContainerValue $container): CallableContextFactoryInterface
     {
-        return new CallableContextFactory($container->get(CallableResolverInterface::class, CallableResolverInterface::class));
+        return new CallableContextFactory($container->service(CallableResolverInterface::class));
     }
 }

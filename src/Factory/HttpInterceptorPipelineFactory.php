@@ -25,7 +25,7 @@ final readonly class HttpInterceptorPipelineFactory
         $resolved = [];
         foreach ($interceptors as $interceptor) {
             if (is_string($interceptor)) {
-                $interceptor = $container->get($interceptor);
+                $interceptor = $container->service($interceptor, InterceptorInterface::class);
             }
             if (!$interceptor instanceof InterceptorInterface) {
                 throw new RuntimeException(sprintf(
@@ -36,10 +36,10 @@ final readonly class HttpInterceptorPipelineFactory
             }
             $resolved[] = $interceptor;
         }
-        $parametersResolver = $container->get(ParametersResolverInterface::class, ParametersResolverInterface::class);
+        $parametersResolver = $container->service(ParametersResolverInterface::class);
 
         return new InterceptingExecutor(
-            $container->get(CallableExecutorInterface::class, CallableExecutorInterface::class),
+            $container->service(CallableExecutorInterface::class),
             new ParameterResolvingInterceptor($parametersResolver),
             ...$resolved,
         );

@@ -12,6 +12,6 @@ final readonly class AttributeInterceptorFactory
 {
     public function __invoke(ContainerValue $container): AttributeInterceptor
     {
-        return new AttributeInterceptor($container->get(FactoryInterface::class, FactoryInterface::class));
+        return new AttributeInterceptor($container->service(FactoryInterface::class));
     }
 }

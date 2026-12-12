@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.5.13",
-        "componenta/config": "^4.0",
+        "componenta/config": "^4.1",
         "componenta/di": "^6.0",
         "componenta/reflection": "^3.1",
         "componenta/scope": "^1.0"

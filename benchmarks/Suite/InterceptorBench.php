@@ -57,7 +57,7 @@ final class InterceptorBench
             new Config([], new Environment([])),
             new DependencyDefinitions([]),
         );
-        $executor = $container->get(CallableExecutorInterface::class, CallableExecutorInterface::class);
+        $executor = $container->service(CallableExecutorInterface::class);
         $plain = [$target, 'plain'];
         $forward = new ForwardInterceptor();
         $scenario = $params['scenario'];
@@ -77,7 +77,7 @@ final class InterceptorBench
                 'closure-prepared' => static fn (): int => $pipeline->call($prepared, [7]),
             };
         } elseif (str_starts_with($scenario, 'attribute-')) {
-            $attributes = new AttributeInterceptor($container->get(FactoryInterface::class, FactoryInterface::class));
+            $attributes = new AttributeInterceptor($container->service(FactoryInterface::class));
             $pipeline = new InterceptingExecutor($executor, $attributes);
             $method = match ($scenario) {
                 'attribute-none' => 'plain',
@@ -98,7 +98,7 @@ final class InterceptorBench
                 'nested-pipeline' => $this->nested($executor, $forward, $plain),
                 'di-preparation', 'di-preparation-edit' => $this->preparation(
                     $executor,
-                    $container->get(ParametersResolverInterface::class, ParametersResolverInterface::class),
+                    $container->service(ParametersResolverInterface::class),
                     $target,
                     $scenario === 'di-preparation-edit',
                 ),

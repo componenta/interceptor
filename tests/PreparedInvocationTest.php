@@ -117,7 +117,7 @@ it('keeps prepared argument transformations single through a nested pipeline', f
     $nested = new InterceptingExecutor(
         $container->get(CallableExecutorInterface::class),
         new \Componenta\Interceptor\ParameterResolvingInterceptor(
-            $container->get(\Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class, \Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class),
+            $container->service(\Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class),
         ),
     );
     $pipeline = $container->get(PipelineInterface::class)->pipe($nested);
@@ -304,7 +304,7 @@ it('lets downstream interceptors read the argument updated by name or position',
 it('preserves a supplied executor pipeline after preparing arguments', function (): void {
     $container = preparedInvocationContainer();
     $resolver = new \Componenta\Interceptor\ParameterResolvingInterceptor(
-        $container->get(\Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class, \Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class),
+        $container->service(\Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class),
     );
     $inner = new InterceptingExecutor(
         $container->get(CallableExecutorInterface::class),
@@ -349,7 +349,7 @@ it('preserves executor decoration with DI and native invocation after argument p
     $pipeline = new InterceptingExecutor(
         $executor,
         new \Componenta\Interceptor\ParameterResolvingInterceptor(
-            $container->get(\Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class, \Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class),
+            $container->service(\Componenta\DI\Resolver\Parameter\ParametersResolverInterface::class),
         ),
     );
     $callable = static fn (#[InvocationSuffix] string $value, string ...$rest): array => [$value, $rest];
@@ -562,7 +562,7 @@ it('keeps native duplicate-argument errors before logical edits', function (): v
 
 it('honors an alternative callable context implementation throughout preparation and interception', function (bool $prepared): void {
     $container = preparedInvocationContainer();
-    $pipeline = $container->get(PipelineInterface::class, PipelineInterface::class)
+    $pipeline = $container->service(PipelineInterface::class)
         ->pipe($container->get(\Componenta\Interceptor\AttributeInterceptor::class));
     $original = new \Componenta\Interceptor\Tests\Fixture\DelegatingContext(
         new CallableContext([new PreparedInvocationTarget(), 'run'], ['value' => 'input']),
@@ -580,7 +580,7 @@ it('honors an alternative callable context implementation throughout preparation
 it('inherits logical prepared argument positions when replacing the target with a prepared callable', function (string $entry): void {
     $original = static fn (string $left = 'default', string $right = 'original'): array => [$left, $right];
     $replacement = static fn (string $left = 'new-default', string $right = 'original'): array => ['replacement', $left, $right];
-    $pipeline = preparedInvocationContainer()->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
     $context = new CallableContext(new \Componenta\DI\PreparedCallable($original), ['removed', 'kept']);
     $edited = $context->withoutParameter(0);
 
@@ -601,7 +601,7 @@ it('inherits logical prepared argument positions when replacing the target with 
 
 it('adds a missing fixed argument by name or declaration position in a prepared context', function (string|int $key): void {
     $target = static fn (string $first = 'default', string $second = 'other'): array => [$first, $second];
-    $pipeline = preparedInvocationContainer()->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
     $context = new CallableContext(new \Componenta\DI\PreparedCallable($target), ['second' => 'kept']);
     $edited = $context->withParameter($key, 'added');
 
@@ -617,7 +617,7 @@ it('preserves inherited variadic values when a prepared target is replaced by a 
     $replacement = $logical
         ? static fn (string $first = 'replacement-default', string ...$rest): array => [$first, $rest]
         : static fn (#[InvocationSuffix] string $first = 'replacement-default', string ...$rest): array => [$first, $rest];
-    $pipeline = preparedInvocationContainer()->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
     $context = new CallableContext(new \Componenta\DI\PreparedCallable($original), $arguments);
     if ($logical) {
         // The numeric slots describe positions, not a packed invocation list.
@@ -654,7 +654,7 @@ it('preserves inherited variadic values when a prepared target is replaced by a 
 it('leaves explicitly supplied DI arguments in their supplied format when replacing a prepared target', function (): void {
     $original = static fn (string ...$values): array => $values;
     $replacement = static fn (string ...$values): array => $values;
-    $pipeline = preparedInvocationContainer()->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
     $context = new CallableContext(new \Componenta\DI\PreparedCallable($original), ['old', 'named' => 'old']);
     $changed = $context->withCallable($replacement, ['values' => ['new', 'named' => 'new']]);
 
@@ -664,7 +664,7 @@ it('leaves explicitly supplied DI arguments in their supplied format when replac
 
 it('retains the insertion order of edited positional variadics when inheriting them as DI input', function (): void {
     $target = static fn (string $first, string ...$rest): array => [$first, $rest];
-    $pipeline = preparedInvocationContainer()->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
     $original = new CallableContext(new \Componenta\DI\PreparedCallable($target), ['original']);
     $edited = $original->withParameters([0 => 'value', 5 => 'first', 2 => 'second', 'rest' => 'last']);
     $replacement = $edited->withCallable($target);
@@ -679,7 +679,7 @@ it('inherits fixed arguments without requiring an explicit variadic collection',
     $target = $variadic
         ? static fn (string $first, string ...$rest): array => [$first, $rest]
         : static fn (string $first): array => [$first, []];
-    $pipeline = preparedInvocationContainer()->get(PipelineInterface::class, PipelineInterface::class);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
     $context = new CallableContext(new \Componenta\DI\PreparedCallable($target), ['first' => 'value']);
     $replacement = $context->withCallable($target);
 
