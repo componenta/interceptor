@@ -44,6 +44,10 @@ jobs:
           path: .dependencies/reflection
       - name: Select exact DI and Reflection integration candidates
         run: php tools/development-composer.php
+      - uses: componenta/skeleton/.github/actions/source-packages@2a2a36d876f9ab1857c748f225901165f48e9fde
+        with:
+          packages: 'config'
+          manifest: .composer-development.json
       - run: COMPOSER=.composer-development.json composer update --no-interaction --prefer-dist
         id: install
       - run: composer test
