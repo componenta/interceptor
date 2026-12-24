@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Componenta\Interceptor;
 
-use Componenta\Reflection\CallableInspector;
+use Closure;
 use Componenta\Interceptor\Internal\CallbackInterceptor;
-use Componenta\Interceptor\Internal\NativeCallable;
+use Componenta\Reflection\CallableInspector;
+use TypeError;
 
 /**
  * Factory for creating interceptors from callbacks.
@@ -50,7 +51,16 @@ final class CallbackInterceptorFactory
      */
     public static function create(callable|string|array $callback): InterceptorInterface
     {
+        $callback = self::capture($callback);
         return new CallbackInterceptor($callback);
+    }
+
+    /** @param callable|string|array<array-key, mixed> $callback */
+    private static function capture(callable|string|array $callback): Closure
+    {
+        // Capture the route before loading the adapter can trigger application autoloaders.
+        return CallableInspector::tryCapture($callback, deferAbstractDispatch: false)
+            ?? throw new TypeError('Expected a valid PHP callable.');
     }
 
     /**
@@ -63,7 +73,7 @@ final class CallbackInterceptorFactory
      */
     public static function before(callable|string|array $callback): InterceptorInterface
     {
-        $callback = NativeCallable::capture($callback);
+        $callback = self::capture($callback);
         return new CallbackInterceptor(
             static function (CallableContextInterface $context, ContextHandlerInterface $handler) use ($callback): mixed {
                 return $handler->handle(self::applyBefore($callback, $context));
@@ -82,7 +92,7 @@ final class CallbackInterceptorFactory
      */
     public static function after(callable|string|array $callback): InterceptorInterface
     {
-        $callback = NativeCallable::capture($callback);
+        $callback = self::capture($callback);
         return new CallbackInterceptor(
             static function (CallableContextInterface $context, ContextHandlerInterface $handler) use ($callback): mixed {
                 $result = $handler->handle($context);
@@ -98,7 +108,7 @@ final class CallbackInterceptorFactory
      */
     public static function catch(callable|string|array $callback): InterceptorInterface
     {
-        $callback = NativeCallable::capture($callback);
+        $callback = self::capture($callback);
         return new CallbackInterceptor(
             static function (CallableContextInterface $context, ContextHandlerInterface $handler) use ($callback): mixed {
                 try {
@@ -117,7 +127,7 @@ final class CallbackInterceptorFactory
      */
     public static function finally(callable|string|array $callback): InterceptorInterface
     {
-        $callback = NativeCallable::capture($callback);
+        $callback = self::capture($callback);
         return new CallbackInterceptor(
             static function (CallableContextInterface $context, ContextHandlerInterface $handler) use ($callback): mixed {
                 try {
@@ -146,8 +156,8 @@ final class CallbackInterceptorFactory
         if (is_array($after)) {
             $after = CallableInspector::snapshot($after);
         }
-        $before = NativeCallable::capture($before);
-        $after = NativeCallable::capture($after);
+        $before = self::capture($before);
+        $after = self::capture($after);
         return new CallbackInterceptor(
             static function (CallableContextInterface $context, ContextHandlerInterface $handler) use ($before, $after): mixed {
                 $modified = self::applyBefore($before, $context);
@@ -167,7 +177,7 @@ final class CallbackInterceptorFactory
             return $context;
         }
         if (!$modified instanceof CallableContextInterface) {
-            throw new \TypeError('Before interceptor callback must return a callable context or null.');
+            throw new TypeError('Before interceptor callback must return a callable context or null.');
         }
 
         return $modified;

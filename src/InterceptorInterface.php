@@ -15,10 +15,9 @@ namespace Componenta\Interceptor;
  * - perform logic after the handler returns
  * - short-circuit execution by not delegating further
  *
- * Treat the handler as an opaque continuation.
- * Implementations MUST NOT:
- * - invoke the handler more than once
- * - retain references to the handler or context beyond execution
+ * Each call to the handler executes the remaining chain again. The interceptor
+ * is responsible for any repeated effects. Do not retain the handler or the
+ * context beyond execution.
  */
 interface InterceptorInterface
 {

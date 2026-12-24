@@ -91,8 +91,8 @@ $executor = new InterceptingExecutor($base, $auth, $logger, $cache);
 //   auth.before → logger.before → cache.before → callable
 //                                              → cache.after → logger.after → auth.after
 //
-// Each interceptor's intercept() is called exactly once. Work placed before
-// $handler->handle() runs on the way in; work after it runs on unwind.
+// In this example each interceptor calls the handler once.
+// Calling it again repeats the remaining chain and its side effects.
 ```
 
 `pipe()` returns a new immutable pipeline:
@@ -276,7 +276,7 @@ Explicit interceptor instances passed to `InterceptingExecutor` or `pipe()` reta
 
 Native source declarations are authoritative. Interception does not require a generated attribute map or an application build. Stable declaration metadata is classified once per signature; unavailable attribute classes are rechecked. PHP remains responsible for argument construction, targets and repeatability when the declaration is reached. The attribute chain and execution scope are selected at entry to `AttributeInterceptor`. Replace a target or scope before that interceptor if its selection should change. Subsequent trusted interceptors can modify the invocation context, but the selected attribute chain is not re-discovered. Do not use post-selection target replacement as an authorization mechanism.
 
-When upgrading from Interceptor 3, remove the `componenta/interceptor-app` 3 dependency and its config provider. Register `Componenta\Interceptor\ConfigProvider` to use native attribute discovery.
+Remove the `componenta/interceptor-app` dependency and its config provider. Register `Componenta\Interceptor\ConfigProvider` to use native attribute discovery.
 
 ## Container Wiring
 

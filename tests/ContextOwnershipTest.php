@@ -3,6 +3,15 @@
 declare(strict_types=1);
 
 use Componenta\Interceptor\CallableContext;
+use Symfony\Component\Process\Process;
+
+it('captures the selected method before the first autoload inside a public entry point', function (string $entry): void {
+    $process = new Process([PHP_BINARY, '-n', __DIR__ . '/Fixture/FirstCapture.php', $entry]);
+    $process->mustRun();
+
+    expect($process->getErrorOutput())->toBe('')
+        ->and($process->getOutput())->toBe('selected');
+})->with(['context', 'create', 'before', 'after', 'around', 'catch', 'finally']);
 
 final class OwnershipFirstTarget
 {

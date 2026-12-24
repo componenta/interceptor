@@ -225,6 +225,20 @@ it('preserves positional and named variadic values after removing an optional fi
         ->toBe(['default', [0 => 'first', 'named' => 'last']]);
 });
 
+it('removes only the selected variadic argument when its name matches the declaration', function (int|string $key, array $expected): void {
+    $target = static fn (string $first, string ...$rest): array => [$first, $rest];
+    $context = new CallableContext(new \Componenta\DI\PreparedCallable($target), [
+        'fixed', 'positional', 'rest' => 'named', 'other' => 'kept',
+    ]);
+    $pipeline = preparedInvocationContainer()->service(PipelineInterface::class);
+
+    expect($pipeline->handle($context->withoutParameter($key)))->toBe(['fixed', $expected])
+        ->and($pipeline->handle($context))->toBe(['fixed', ['positional', 'rest' => 'named', 'other' => 'kept']]);
+})->with([
+    'remove by name' => ['rest', ['positional', 'other' => 'kept']],
+    'remove by position' => [1, ['rest' => 'named', 'other' => 'kept']],
+]);
+
 it('does not shift variadic values into a required argument removed by an interceptor', function (): void {
     $called = false;
     $container = preparedInvocationContainer(CallbackInterceptorFactory::before(

@@ -7,8 +7,8 @@ namespace Componenta\Interceptor;
 use Componenta\DI\PreparedCallable;
 use Componenta\Interceptor\Internal\ArgumentBinding;
 use Componenta\Interceptor\Internal\ArgumentMode;
-use Componenta\Reflection\CallableInspector;
 use Componenta\Interceptor\Internal\NativeCallable;
+use Componenta\Reflection\CallableInspector;
 use Componenta\Reflection\Reflection;
 use Componenta\Scope\ScopeInterface;
 use ReflectionFunctionAbstract;
@@ -52,6 +52,10 @@ final class CallableContext implements CallableContextInterface
         array $parameters = [],
         array $attributes = [],
     ) {
+        // Loading the argument mode or callable validator may run application autoloaders.
+        if (is_array($callable)) {
+            $callable = CallableInspector::snapshot($callable);
+        }
         $parameters = CallableInspector::snapshot($parameters);
         $attributes = CallableInspector::snapshot($attributes);
         $mode = ArgumentMode::Supplied;
